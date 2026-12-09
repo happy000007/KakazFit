@@ -28,9 +28,9 @@ export default function Stepper({ current, canNavigate, onNavigate }: Props) {
                 onClick={() => clickable && onNavigate(step)}
                 disabled={!clickable}
                 aria-current={active ? 'step' : undefined}
-                className={`flex flex-col items-center gap-1.5 ${
+                className={`flex flex-col items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-all ${
                   clickable
-                    ? 'cursor-pointer transition-transform hover:scale-105 active:scale-95'
+                    ? 'cursor-pointer hover:scale-105 hover:bg-yellow-100/80 active:scale-95'
                     : 'cursor-default'
                 }`}
               >

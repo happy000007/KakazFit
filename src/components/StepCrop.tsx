@@ -116,7 +116,7 @@ export default function StepCrop({
       <button
         type="button"
         onClick={onBack}
-        className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-neutral-700 transition-colors hover:text-black"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 shadow-sm transition-all hover:border-black hover:bg-yellow-100 active:scale-95"
       >
         <IconChevronLeft className="h-4 w-4" /> Back to settings
       </button>

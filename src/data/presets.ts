@@ -1,19 +1,12 @@
 import type { DocumentPreset, ExamPreset, ProcessingSettings } from '../types';
 
-export const NOTICE_UKPSC_THUMB =
-  'Thumb impression is not required for online upload.';
-
-export const NOTICE_UKSSSC_PHOTO =
-  "Passport photograph may require live camera capture. Follow the recruitment portal's live photo instructions. Uploaded photo processing does not replace live capture.";
+export const NOTICE_UKPSC_THUMB = 'Not required for online upload.';
 
 export const NOTICE_UKSSSC_THUMB =
   'Dimensions are not specified for this document. Use Custom Settings to enter the exact size if the recruitment portal provides one.';
 
 export const NOTICE_SSC_PHOTO =
-  'Recent SSC portals at ssc.gov.in capture photographs live via webcam/mobile camera; use "Customize Image" if an offline/older form requires upload.';
-
-export const NOTICE_SSC_SIG =
-  'Sign in black/dark-blue ink on white paper filling ~80% of the box, avoid all-caps.';
+  'Live camera capture is required on ssc.gov.in during application submission.';
 
 export const CUSTOM_DEFAULTS = { minKB: 5, maxKB: 100 } as const;
 
@@ -101,11 +94,12 @@ export const EXAMS: ExamPreset[] = [
         id: 'photograph',
         kind: 'photo',
         name: 'Photograph',
-        status: 'info',
+        status: 'fixed',
+        width: 150,
+        height: 200, // 150/200 = 3:4
         format: 'jpeg',
-        minKB: 0,
-        maxKB: 0,
-        notice: NOTICE_UKSSSC_PHOTO,
+        minKB: 10,
+        maxKB: 50,
       },
       {
         id: 'left-thumb',
@@ -184,7 +178,6 @@ export const EXAMS: ExamPreset[] = [
         format: 'jpeg',
         minKB: 10,
         maxKB: 20,
-        notice: NOTICE_SSC_SIG,
       },
     ],
   },

@@ -187,6 +187,11 @@ export default function App() {
     setStep(1);
   };
 
+  const goToStep = (target: Step) => {
+    setFileError(null);
+    setStep(target);
+  };
+
   /** Selections are preserved when going Back — navigation is only backwards. */
   const canNavigate = (target: Step): boolean => {
     if (target === 1) return true;
@@ -197,7 +202,7 @@ export default function App() {
   };
 
   const navigate = (target: Step) => {
-    if (target < step && canNavigate(target)) setStep(target);
+    if (target < step && canNavigate(target)) goToStep(target);
   };
 
   const settingsValid = Boolean(settings && settings.width > 0 && settings.height > 0);
@@ -223,7 +228,7 @@ export default function App() {
                 exam={exam}
                 selectedDocId={docId}
                 onSelect={selectDocument}
-                onBack={() => setStep(1)}
+                onBack={() => goToStep(1)}
               />
             )}
 
@@ -236,8 +241,8 @@ export default function App() {
                 onFile={handleFile}
                 fileError={fileError}
                 hasImage={Boolean(imageSrc)}
-                onUseExistingImage={() => setStep(4)}
-                onBack={() => setStep(isCustomizeMode ? 1 : 2)}
+                onUseExistingImage={() => goToStep(4)}
+                onBack={() => goToStep(isCustomizeMode ? 1 : 2)}
                 backLabel={isCustomizeMode ? 'Back to home' : undefined}
               />
             )}
@@ -256,7 +261,7 @@ export default function App() {
                 onZoomChange={setZoom}
                 onRotationChange={setRotation}
                 onAreaChange={setAreaPixels}
-                onBack={() => setStep(3)}
+                onBack={() => goToStep(3)}
                 onDone={handleProcessed}
               />
             )}
@@ -267,7 +272,7 @@ export default function App() {
                 exam={activeExam}
                 doc={activeDoc}
                 settings={settings}
-                onEditAgain={() => setStep(4)}
+                onEditAgain={() => goToStep(4)}
                 onStartOver={startOver}
               />
             )}

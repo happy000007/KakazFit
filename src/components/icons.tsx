@@ -160,3 +160,10 @@ export const IconCap = (p: SVGProps<SVGSVGElement>) => (
     <path d="M6 12v5c3 3 9 3 12 0v-5" />
   </Svg>
 );
+
+export const IconUnlock = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+    <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+  </Svg>
+);

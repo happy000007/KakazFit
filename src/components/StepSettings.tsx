@@ -8,7 +8,7 @@ import type {
 import { defaultSettingsFor } from '../data/presets';
 import { parseDimension, parseKB, ratioLabel } from '../lib/ratio';
 import Alert from './Alert';
-import { IconChevronLeft, IconLock, IconUpload } from './icons';
+import { IconChevronLeft, IconLock, IconUnlock, IconUpload } from './icons';
 
 interface Props {
   exam: ExamPreset;
@@ -70,7 +70,7 @@ export default function StepSettings({
       <button
         type="button"
         onClick={onBack}
-        className="mb-3 inline-flex items-center gap-1 text-sm font-medium text-neutral-700 transition-all hover:text-black active:scale-95"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm font-semibold text-neutral-800 shadow-sm transition-all hover:border-black hover:bg-yellow-100 active:scale-95"
       >
         <IconChevronLeft className="h-4 w-4" /> {backLabel ?? 'Back to documents'}
       </button>
@@ -162,23 +162,15 @@ export default function StepSettings({
             </div>
           )}
 
-          {doc.status === 'fixed' && doc.notice && (
-            <div className="mt-3">
-              <Alert kind="info">{doc.notice}</Alert>
-            </div>
-          )}
-
           {!isCustomOnly && presetDims && settings.mode === 'custom' && (
             <div className="mt-3">
               <Alert kind="warning">Custom Settings are currently overriding the exam preset.</Alert>
             </div>
           )}
 
-          {presetDims && (
+          {isCustomizeMode && presetDims && (
             <p className="mt-3 text-xs text-neutral-600">
-              {isCustomizeMode
-                ? 'Adjust any dimension, aspect ratio, KB limit, or format on the left, or click Reset to Default to restore these starting values.'
-                : 'The ratio cannot be changed in Default Settings. It is locked to width ÷ height — no approximations, no stretching.'}
+              Adjust any dimension, aspect ratio, KB limit, or format on the left, or click Reset to Default to restore these starting values.
             </p>
           )}
         </section>
@@ -268,7 +260,13 @@ function CustomSettingsCard({
   const toggleCustom = (nextEnabled: boolean) => {
     setEnabled(nextEnabled);
     if (!nextEnabled && !isCustomOnly) {
-      onCommit(defaultSettingsFor(doc));
+      const d = defaultSettingsFor(doc);
+      setWidth(d.width > 0 ? String(d.width) : '');
+      setHeight(d.height > 0 ? String(d.height) : '');
+      setFormat(d.format);
+      setMinKB(String(d.minKB));
+      setMaxKB(String(d.maxKB));
+      onCommit(d);
     }
   };
 
@@ -292,20 +290,39 @@ function CustomSettingsCard({
     onCommit(d);
   };
 
+  if (!isCustomOnly && !enabled) {
+    return (
+      <section className="flex flex-col items-center justify-center rounded-xl border-2 border-neutral-400 bg-neutral-100 p-6 text-center text-neutral-900 shadow-sm">
+        <span className="animate-lock-badge flex h-11 w-11 items-center justify-center rounded-full border-2 border-black bg-yellow-300 text-black">
+          <IconLock className="h-5 w-5" />
+        </span>
+        <h2 className="mt-3 text-base font-bold text-black">Custom Settings Locked</h2>
+        <p className="mt-1 text-sm text-neutral-600">
+          Locked to {doc.width} × {doc.height} px exam preset.
+        </p>
+        <button
+          type="button"
+          onClick={() => toggleCustom(true)}
+          className="btn-secondary mt-4 border-2 border-black bg-white font-semibold text-black hover:bg-yellow-100"
+        >
+          <IconUnlock className="h-4 w-4" /> Unlock Custom Settings
+        </button>
+      </section>
+    );
+  }
+
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-black">Custom Settings</h2>
         {!isCustomOnly && (
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-neutral-700">
-            <input
-              type="checkbox"
-              checked={enabled}
-              onChange={(e) => toggleCustom(e.target.checked)}
-              className="h-4 w-4 accent-black"
-            />
-            Use custom settings
-          </label>
+          <button
+            type="button"
+            onClick={() => toggleCustom(false)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-800 transition-all hover:border-black hover:bg-yellow-100 active:scale-95"
+          >
+            <IconLock className="h-3.5 w-3.5" /> Lock &amp; Use Default
+          </button>
         )}
       </div>
       {isCustomOnly && (

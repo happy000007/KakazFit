@@ -4,9 +4,7 @@ import {
   CUSTOMIZE_EXAM,
   EXAMS,
   NOTICE_SSC_PHOTO,
-  NOTICE_SSC_SIG,
   NOTICE_UKPSC_THUMB,
-  NOTICE_UKSSSC_PHOTO,
   NOTICE_UKSSSC_THUMB,
   defaultSettingsFor,
   getDocument,
@@ -59,12 +57,17 @@ describe('fixed exam presets', () => {
     expect(ratioLabel(d.width!, d.height!)).toBe('3:2');
   });
 
-  it('UKSSSC photograph shows the live-capture notice and no invented dimensions', () => {
+  it('UKSSSC photograph is fixed 150×200 with ratio 3:4 and 10–50 KB range', () => {
     const d = getDocument('uksssc', 'photograph')!;
-    expect(d.status).toBe('info');
-    expect(d.notice).toBe(NOTICE_UKSSSC_PHOTO);
-    expect(d.width).toBeUndefined();
-    expect(d.height).toBeUndefined();
+    expect(d.status).toBe('fixed');
+    expect(d.width).toBe(150);
+    expect(d.height).toBe(200);
+    expect(d.format).toBe('jpeg');
+    expect(d.minKB).toBe(10);
+    expect(d.maxKB).toBe(50);
+    expect(ratioLabel(d.width!, d.height!)).toBe('3:4');
+    expect(aspectOf(d.width!, d.height!)).toBe(150 / 200);
+    expect(d.notice).toBeUndefined();
   });
 
   it('UKSSSC left thumb keeps dimensions unspecified and configurable', () => {
@@ -120,7 +123,7 @@ describe('fixed exam presets', () => {
     expect(d.height).toBeUndefined();
   });
 
-  it('SSC signature is exactly 600×200 with ratio 3:1 and 10–20 KB range', () => {
+  it('SSC signature is exactly 600×200 with ratio 3:1, 10–20 KB range, and no generic notice', () => {
     const d = getDocument('ssc', 'signature')!;
     expect(d.status).toBe('fixed');
     expect(d.width).toBe(600);
@@ -128,7 +131,7 @@ describe('fixed exam presets', () => {
     expect(d.format).toBe('jpeg');
     expect(d.minKB).toBe(10);
     expect(d.maxKB).toBe(20);
-    expect(d.notice).toBe(NOTICE_SSC_SIG);
+    expect(d.notice).toBeUndefined();
     expect(ratioLabel(d.width!, d.height!)).toBe('3:1');
     expect(aspectOf(d.width!, d.height!)).toBe(3);
   });

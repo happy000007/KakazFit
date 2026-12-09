@@ -66,3 +66,13 @@
       1px 1px 0 #000;
   }
 }
+
+@keyframes lockPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.06) rotate(-4deg); }
+  75% { transform: scale(1.06) rotate(4deg); }
+}
+
+.animate-lock-badge {
+  animation: lockPulse 2.4s ease-in-out infinite;
+}

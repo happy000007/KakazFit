@@ -1,4 +1,4 @@
-import type { DocKind } from '../types';
+import type { DocKind, DocumentPreset } from '../types';
 import { EXAMS } from '../data/presets';
 import { ratioLabel } from '../lib/ratio';
 import {
@@ -32,6 +32,15 @@ function DocKindIcon({ kind }: { kind: DocKind }) {
   return <IconSliders className={cls} />;
 }
 
+function statusBadgeLabel(doc: DocumentPreset): string {
+  if (doc.status === 'info') {
+    if (doc.kind === 'thumb') return 'Not applicable';
+    if (doc.kind === 'photo') return 'Live camera';
+    return 'Notice';
+  }
+  return 'Custom Size';
+}
+
 export default function StepExam({
   selectedExamId,
   isCustomizeSelected = false,
@@ -45,7 +54,7 @@ export default function StepExam({
         type="button"
         aria-pressed={isCustomizeSelected}
         onClick={onSelectCustomize}
-        className={`card group flex w-full flex-col justify-between overflow-hidden border-2 border-black bg-white p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:bg-yellow-50/60 hover:ring-2 hover:ring-yellow-400/75 hover:shadow-[0_8px_28px_rgba(250,204,21,0.45)] active:translate-y-0 active:scale-[0.99] ${
+        className={`card group flex w-full flex-col justify-between overflow-hidden border-2 border-black bg-white p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-1.5 hover:bg-yellow-100/90 hover:ring-4 hover:ring-yellow-400 hover:shadow-[0_12px_30px_rgba(234,179,8,0.45)] active:translate-y-0 active:scale-[0.99] ${
           isCustomizeSelected ? 'ring-2 ring-yellow-400 ring-offset-2' : ''
         }`}
       >
@@ -83,7 +92,7 @@ export default function StepExam({
         </div>
         <div className="w-full">
           <div className="flex w-full items-center justify-end px-5 pb-2.5">
-            <span className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-neutral-600 transition-colors group-hover:bg-yellow-300 group-hover:text-black">
+            <span className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-neutral-600 transition-colors group-hover:bg-black group-hover:text-yellow-300">
               Click here →
             </span>
           </div>
@@ -108,7 +117,7 @@ export default function StepExam({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => onSelect(exam.id)}
-                className={`card group flex flex-col justify-between overflow-hidden border-2 border-black bg-white p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:bg-yellow-50/60 hover:ring-2 hover:ring-yellow-400/75 hover:shadow-[0_8px_28px_rgba(250,204,21,0.45)] active:translate-y-0 active:scale-[0.99] ${
+                className={`card group flex flex-col justify-between overflow-hidden border-2 border-black bg-white p-0 text-left shadow-sm transition-all duration-200 hover:-translate-y-1.5 hover:bg-yellow-100/90 hover:ring-4 hover:ring-yellow-400 hover:shadow-[0_12px_30px_rgba(234,179,8,0.45)] active:translate-y-0 active:scale-[0.99] ${
                   selected ? 'ring-2 ring-yellow-400 ring-offset-2' : ''
                 }`}
               >
@@ -135,7 +144,7 @@ export default function StepExam({
                           </span>
                         ) : (
                           <span className="shrink-0 whitespace-nowrap rounded-full bg-yellow-300 px-2.5 py-0.5 text-xs font-semibold text-black">
-                            {doc.status === 'info' ? 'Notice' : 'Custom Size'}
+                            {statusBadgeLabel(doc)}
                           </span>
                         )}
                       </li>
@@ -144,7 +153,7 @@ export default function StepExam({
                 </div>
                 <div className="w-full">
                   <div className="flex w-full items-center justify-end px-5 pb-2.5">
-                    <span className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-neutral-600 transition-colors group-hover:bg-yellow-300 group-hover:text-black">
+                    <span className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-neutral-600 transition-colors group-hover:bg-black group-hover:text-yellow-300">
                       Click here →
                     </span>
                   </div>
