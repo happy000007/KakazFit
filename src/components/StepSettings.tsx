@@ -65,6 +65,23 @@ export default function StepSettings({
     parseKB(String(settings.maxKB)) !== null &&
     settings.minKB <= settings.maxKB;
 
+  const settingsSectionRef = useRef<HTMLDivElement>(null);
+  const prevHasImage = useRef(hasImage);
+
+  /**
+   * Customize Image: once a fresh image has just been uploaded, scroll down
+   * to the ratio / pixel size / target KB controls so the user reviews and
+   * submits them before continuing — instead of silently keeping whatever
+   * defaults were pre-filled. Does not fire when returning to this step with
+   * an image already attached (e.g. navigating Back from the crop screen).
+   */
+  useEffect(() => {
+    if (isCustomizeMode && !prevHasImage.current && hasImage) {
+      settingsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    prevHasImage.current = hasImage;
+  }, [hasImage, isCustomizeMode]);
+
   return (
     <div>
       <button
@@ -93,9 +110,20 @@ export default function StepSettings({
           {settingsValid ? (
             <>
               <Dropzone onFile={onFile} />
+              {hasImage && isCustomizeMode && (
+                <div className="mt-3">
+                  <Alert kind="info">
+                    Image added. Check the ratio, pixel size and target KB below, then continue.
+                  </Alert>
+                </div>
+              )}
               {hasImage && (
-                <button type="button" onClick={onUseExistingImage} className="btn-secondary mt-3 w-full">
-                  Keep current image — return to crop
+                <button
+                  type="button"
+                  onClick={onUseExistingImage}
+                  className={`mt-3 w-full ${isCustomizeMode ? 'btn-primary' : 'btn-secondary'}`}
+                >
+                  {isCustomizeMode ? 'Continue to Crop →' : 'Keep current image — return to crop'}
                 </button>
               )}
             </>
@@ -112,7 +140,7 @@ export default function StepSettings({
         )}
       </section>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div ref={settingsSectionRef} className="mt-4 grid gap-4 lg:grid-cols-2">
         {/* Custom Settings — left column */}
         <CustomSettingsCard
           key={`${exam.id}:${doc.id}`}
@@ -303,9 +331,11 @@ function CustomSettingsCard({
         <button
           type="button"
           onClick={() => toggleCustom(true)}
-          className="btn-secondary mt-4 border-2 border-black bg-white font-semibold text-black hover:bg-yellow-100"
+          className="unlock-cta btn-secondary mt-4 border-2 border-black bg-white font-semibold text-black hover:bg-yellow-100"
         >
-          <IconUnlock className="h-4 w-4" /> Unlock Custom Settings
+          <span className="unlock-cta-content inline-flex items-center justify-center gap-2">
+            <IconUnlock className="h-4 w-4" /> Unlock Custom Settings
+          </span>
         </button>
       </section>
     );
