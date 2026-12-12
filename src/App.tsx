@@ -161,12 +161,19 @@ export default function App() {
         setRotation(0);
         setAreaPixels(null);
         replaceResult(null);
-        setStep(4); // automatically advance to crop
+        if (!isCustomizeMode) {
+          // Exam presets are already ratio/size-locked, so jump straight to crop.
+          setStep(4);
+        }
+        // Customize Image: stay on Settings. StepSettings auto-scrolls to the
+        // ratio/pixel-size/target-KB controls and reveals a "Continue to Crop"
+        // button once the image has loaded, so settings are always reviewed
+        // and submitted before anything is cropped or saved.
       } catch (e) {
         setFileError(e instanceof Error ? e.message : 'Could not read that file.');
       }
     },
-    [replaceResult],
+    [replaceResult, isCustomizeMode],
   );
 
   const handleProcessed = useCallback(
