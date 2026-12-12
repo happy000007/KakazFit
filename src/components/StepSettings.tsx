@@ -18,6 +18,8 @@ interface Props {
   onFile: (file: File) => void;
   fileError: string | null;
   hasImage: boolean;
+  /** Optional URL of an already-attached image (e.g. returning from the crop screen). */
+  imageUrl?: string | null;
   onUseExistingImage: () => void;
   onBack: () => void;
   backLabel?: string;
@@ -39,6 +41,7 @@ export default function StepSettings({
   onFile,
   fileError,
   hasImage,
+  imageUrl,
   onUseExistingImage,
   onBack,
   backLabel,
@@ -67,6 +70,27 @@ export default function StepSettings({
 
   const settingsSectionRef = useRef<HTMLDivElement>(null);
   const prevHasImage = useRef(hasImage);
+
+  /* ---------------- Image preview ---------------- */
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  const handleFile = (file: File) => {
+    setPreviewUrl(URL.createObjectURL(file)); // synchronous → preview shows instantly
+    onFile(file);
+  };
+
+  // Revoke object URLs when replaced or on unmount (prevents memory leaks)
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  // If the parent rejects the file, don't leave a misleading preview up
+  useEffect(() => {
+    if (fileError) setPreviewUrl(null);
+  }, [fileError]);
+  /* ----------------------------------------------- */
 
   /**
    * Customize Image: once a fresh image has just been uploaded, scroll down
@@ -109,22 +133,25 @@ export default function StepSettings({
         <div className="mt-3">
           {settingsValid ? (
             <>
-              <Dropzone onFile={onFile} />
+              <Dropzone onFile={handleFile} />
+
+              {/* Instant preview of the uploaded (or previously attached) image */}
+              {(previewUrl ?? imageUrl) && (
+                <div className="mt-3 flex justify-center rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+                  <img
+                    src={previewUrl ?? imageUrl ?? undefined}
+                    alt="Uploaded image preview"
+                    className="max-h-64 w-auto rounded object-contain"
+                  />
+                </div>
+              )}
+
               {hasImage && isCustomizeMode && (
                 <div className="mt-3">
                   <Alert kind="info">
                     Image added. Check the ratio, pixel size and target KB below, then continue.
                   </Alert>
                 </div>
-              )}
-              {hasImage && (
-                <button
-                  type="button"
-                  onClick={onUseExistingImage}
-                  className={`mt-3 w-full ${isCustomizeMode ? 'btn-primary' : 'btn-secondary'}`}
-                >
-                  {isCustomizeMode ? 'Continue to Crop →' : 'Keep current image — return to crop'}
-                </button>
               )}
             </>
           ) : (
@@ -203,6 +230,17 @@ export default function StepSettings({
           )}
         </section>
       </div>
+
+      {/* Action button — directly below the settings area, no scrolling back up */}
+      {settingsValid && hasImage && (
+        <button
+          type="button"
+          onClick={onUseExistingImage}
+          className={`mt-5 w-full ${isCustomizeMode ? 'btn-primary' : 'btn-secondary'}`}
+        >
+          {isCustomizeMode ? 'Continue to Crop →' : 'Keep current image — return to crop'}
+        </button>
+      )}
     </div>
   );
 }
