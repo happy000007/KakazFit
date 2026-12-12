@@ -5,10 +5,9 @@ import type {
   OutputFormat,
   ProcessingSettings,
 } from '../types';
-import { defaultSettingsFor } from '../data/presets';
 import { parseDimension, parseKB, ratioLabel } from '../lib/ratio';
 import Alert from './Alert';
-import { IconChevronLeft, IconLock, IconUnlock, IconUpload } from './icons';
+import { IconChevronLeft, IconUpload } from './icons';
 
 interface Props {
   exam: ExamPreset;
@@ -48,8 +47,6 @@ export default function StepSettings({
 }: Props) {
   const isCustomOnly = doc.status === 'custom';
   const isCustomizeMode = doc.kind === 'custom';
-  const presetDims =
-    doc.width && doc.height ? { w: doc.width, h: doc.height } : null;
   const [customValid, setCustomValid] = useState(
     !isCustomOnly && settings.mode === 'default'
       ? true
@@ -59,6 +56,7 @@ export default function StepSettings({
           parseKB(String(settings.maxKB)) !== null &&
           settings.minKB <= settings.maxKB,
   );
+  const [settingsPending, setSettingsPending] = useState(false);
 
   const settingsValid =
     customValid &&
@@ -124,8 +122,36 @@ export default function StepSettings({
           : `${exam.name} • the fixed preset loads automatically.`}
       </p>
 
+      {isCustomizeMode && (
+        <section className="mt-5">
+          <div className="exam-reminder overflow-hidden rounded-lg border border-amber-300 bg-amber-50 py-2">
+            <p className="exam-reminder-track whitespace-nowrap text-sm font-semibold text-amber-950">
+              Verify your photo dimensions and file size against the official exam requirements before uploading.
+            </p>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <a
+              href="https://psc.uk.gov.in/"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-secondary"
+            >
+              UKPSC Official Website
+            </a>
+            <a
+              href="https://sssc.uk.gov.in/"
+              target="_blank"
+              rel="noreferrer"
+              className="btn-secondary"
+            >
+              UKSSSC Official Website
+            </a>
+          </div>
+        </section>
+      )}
+
       {/* Upload */}
-      <section className="card mt-5 p-5">
+      <section className={`card p-5 ${isCustomizeMode ? 'mt-4' : 'mt-5'}`}>
         <h2 className="text-sm font-semibold text-black">Upload your image</h2>
         <p className="mt-1 text-sm text-neutral-600">
           JPG, JPEG or PNG. Everything is processed locally in your browser.
@@ -167,94 +193,39 @@ export default function StepSettings({
         )}
       </section>
 
-      <div ref={settingsSectionRef} className="mt-4 grid gap-4 lg:grid-cols-2">
-        {/* Custom Settings — left column */}
-        <CustomSettingsCard
-          key={`${exam.id}:${doc.id}`}
-          doc={doc}
-          settings={settings}
-          onCommit={onCommit}
-          onValidChange={setCustomValid}
-        />
-
-        {/* Default Settings — right column */}
-        <section className="card p-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-black">
-              {isCustomizeMode ? 'Default Settings (starting preset)' : 'Default Settings (exam preset)'}
-            </h2>
-            {isCustomOnly ? (
-              <span
-                className={`chip font-semibold ${
-                  isCustomizeMode ? 'bg-yellow-300/80 text-black' : 'bg-amber-100 text-amber-900'
-                }`}
-              >
-                {isCustomizeMode ? 'Customizable' : 'No fixed preset'}
-              </span>
-            ) : (
-              <span className="chip bg-yellow-300/80 font-semibold text-black">
-                <IconLock className="h-3 w-3" /> Ratio locked
-              </span>
-            )}
-          </div>
-
-          {presetDims ? (
-            <dl className="mt-3 space-y-2 text-sm">
-              <Row label="Output size">{presetDims.w} × {presetDims.h} px</Row>
-              <Row label="Aspect ratio">
-                {ratioLabel(presetDims.w, presetDims.h)} ({presetDims.w} ÷ {presetDims.h})
-              </Row>
-              <Row label="Format">{doc.format.toUpperCase()}</Row>
-              <Row label="Target size">{doc.minKB}–{doc.maxKB} KB</Row>
-            </dl>
-          ) : (
-            <div className="mt-3 space-y-3">
-              <Alert kind="warning">{doc.notice ?? 'This document has no fixed dimensions.'}</Alert>
-              <p className="text-sm text-neutral-700">
-                Enter the exact width and height in Custom Settings if the recruitment portal
-                specifies them.
-              </p>
-            </div>
-          )}
-
-          {!isCustomOnly && presetDims && settings.mode === 'custom' && (
-            <div className="mt-3">
-              <Alert kind="warning">Custom Settings are currently overriding the exam preset.</Alert>
-            </div>
-          )}
-
-          {isCustomizeMode && presetDims && (
-            <p className="mt-3 text-xs text-neutral-600">
-              Adjust any dimension, aspect ratio, KB limit, or format on the left, or click Reset to Default to restore these starting values.
-            </p>
-          )}
-        </section>
-      </div>
+      {isCustomOnly && (
+        <div ref={settingsSectionRef} className="mt-4">
+          <CustomSettingsCard
+            key={`${exam.id}:${doc.id}`}
+            settings={settings}
+            onCommit={onCommit}
+            onValidChange={setCustomValid}
+            onPendingChange={setSettingsPending}
+          />
+        </div>
+      )}
 
       {/* Action button — directly below the settings area, no scrolling back up */}
       {settingsValid && hasImage && (
         <button
           type="button"
           onClick={onUseExistingImage}
-          className={`mt-5 w-full ${isCustomizeMode ? 'btn-primary' : 'btn-secondary'}`}
+          disabled={settingsPending}
+          aria-busy={settingsPending}
+          className={`mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60 ${
+            isCustomizeMode ? 'btn-primary' : 'btn-secondary'
+          }`}
         >
-          {isCustomizeMode ? 'Continue to Crop →' : 'Keep current image — return to crop'}
+          {settingsPending
+            ? 'Applying settings…'
+            : isCustomizeMode
+              ? 'Continue to Crop →'
+              : 'Keep current image — return to crop'}
         </button>
       )}
     </div>
   );
 }
-
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-start justify-between gap-4 border-b border-neutral-200 pb-2 last:border-0 last:pb-0">
-      <dt className="shrink-0 text-neutral-600">{label}</dt>
-      <dd className="text-right font-medium text-black">{children}</dd>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 
 const COMMIT_DEBOUNCE_MS = 300;
 
@@ -263,19 +234,16 @@ const signatureOf = (s: ProcessingSettings) =>
   `${s.mode}|${s.width}|${s.height}|${s.format}|${s.minKB}|${s.maxKB}`;
 
 function CustomSettingsCard({
-  doc,
   settings,
   onCommit,
   onValidChange,
+  onPendingChange,
 }: {
-  doc: DocumentPreset;
   settings: ProcessingSettings;
   onCommit: (s: ProcessingSettings) => void;
   onValidChange: (valid: boolean) => void;
+  onPendingChange: (pending: boolean) => void;
 }) {
-  const isCustomOnly = doc.status === 'custom';
-  const isCustomizeMode = doc.kind === 'custom';
-  const [enabled, setEnabled] = useState(isCustomOnly || settings.mode === 'custom');
   const [width, setWidth] = useState(settings.width > 0 ? String(settings.width) : '');
   const [height, setHeight] = useState(settings.height > 0 ? String(settings.height) : '');
   const [format, setFormat] = useState<OutputFormat>(settings.format);
@@ -317,17 +285,24 @@ function CustomSettingsCard({
   const pendingRef = useRef<ProcessingSettings | null>(null);
 
   const commitNow = useCallback(
-    (next: ProcessingSettings) => {
+    (next: ProcessingSettings, notifyPending = true) => {
       pendingRef.current = null;
       lastCommittedRef.current = signatureOf(next);
+      if (notifyPending) onPendingChange(false);
       onCommit(next);
     },
-    [onCommit],
+    [onCommit, onPendingChange],
   );
 
   useEffect(() => {
-    if (!enabled || hasErrors) return;
+    if (hasErrors) {
+      pendingRef.current = null;
+      onPendingChange(false);
+      return;
+    }
     if (parsed.w === null || parsed.h === null || parsed.min === null || parsed.max === null) {
+      pendingRef.current = null;
+      onPendingChange(false);
       return;
     }
 
@@ -342,19 +317,20 @@ function CustomSettingsCard({
 
     if (signatureOf(next) === lastCommittedRef.current) {
       pendingRef.current = null;
+      onPendingChange(false);
       return; // parent already has this exact value — nothing to do
     }
 
     pendingRef.current = next;
+    onPendingChange(true);
     const t = window.setTimeout(() => commitNow(next), COMMIT_DEBOUNCE_MS);
     return () => window.clearTimeout(t); // typing again restarts the timer
-  }, [enabled, hasErrors, parsed, format, commitNow]);
+  }, [hasErrors, parsed, format, commitNow, onPendingChange]);
 
-  // Flush a pending commit on unmount (e.g. user clicks "Continue to Crop"
-  // within the debounce window) so the final typed value is never lost.
+  // Flush a valid pending draft on unmount so navigating away cannot lose it.
   useEffect(
     () => () => {
-      if (pendingRef.current) commitNow(pendingRef.current);
+      if (pendingRef.current) commitNow(pendingRef.current, false);
     },
     [commitNow],
   );
@@ -362,24 +338,11 @@ function CustomSettingsCard({
   // Notify validity only when it actually flips — not on every render.
   const lastValidRef = useRef<boolean | null>(null);
   useEffect(() => {
-    const valid = !enabled || !hasErrors;
+    const valid = !hasErrors;
     if (lastValidRef.current === valid) return;
     lastValidRef.current = valid;
     onValidChange(valid);
-  }, [enabled, hasErrors, onValidChange]);
-
-  const toggleCustom = (nextEnabled: boolean) => {
-    setEnabled(nextEnabled);
-    if (!nextEnabled && !isCustomOnly) {
-      const d = defaultSettingsFor(doc);
-      setWidth(d.width > 0 ? String(d.width) : '');
-      setHeight(d.height > 0 ? String(d.height) : '');
-      setFormat(d.format);
-      setMinKB(String(d.minKB));
-      setMaxKB(String(d.maxKB));
-      commitNow(d); // discrete action → commit immediately
-    }
-  };
+  }, [hasErrors, onValidChange]);
 
   const applyAspectPreset = (aspectId: string) => {
     const preset = ASPECT_PRESETS.find((p) => p.id === aspectId);
@@ -390,65 +353,17 @@ function CustomSettingsCard({
     setHeight(String(nextHeight));
   };
 
-  const applyDefaults = () => {
-    const d = defaultSettingsFor(doc);
-    setEnabled(isCustomOnly);
-    setWidth(d.width > 0 ? String(d.width) : '');
-    setHeight(d.height > 0 ? String(d.height) : '');
-    setFormat(d.format);
-    setMinKB(String(d.minKB));
-    setMaxKB(String(d.maxKB));
-    commitNow(d); // discrete action → commit immediately
-  };
-
-  if (!isCustomOnly && !enabled) {
-    return (
-      <section className="flex flex-col items-center justify-center rounded-xl border-2 border-neutral-400 bg-neutral-100 p-6 text-center text-neutral-900 shadow-sm">
-        <span className="animate-lock-badge flex h-11 w-11 items-center justify-center rounded-full border-2 border-black bg-yellow-300 text-black">
-          <IconLock className="h-5 w-5" />
-        </span>
-        <h2 className="mt-3 text-base font-bold text-black">Custom Settings Locked</h2>
-        <p className="mt-1 text-sm text-neutral-600">
-          Locked to {doc.width} × {doc.height} px exam preset.
-        </p>
-        <button
-          type="button"
-          onClick={() => toggleCustom(true)}
-          className="unlock-cta btn-secondary mt-4 border-2 border-black bg-white font-semibold text-black hover:bg-yellow-100"
-        >
-          <span className="unlock-cta-content inline-flex items-center justify-center gap-2">
-            <IconUnlock className="h-4 w-4" /> Unlock Custom Settings
-          </span>
-        </button>
-      </section>
-    );
-  }
-
   return (
     <section className="card p-5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-black">Custom Settings</h2>
-        {!isCustomOnly && (
-          <button
-            type="button"
-            onClick={() => toggleCustom(false)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-800 transition-all hover:border-black hover:bg-yellow-100 active:scale-95"
-          >
-            <IconLock className="h-3.5 w-3.5" /> Lock &amp; Use Default
-          </button>
-        )}
       </div>
-      {isCustomOnly && (
-        <p className="mt-1 text-xs text-neutral-600">
-          {isCustomizeMode
-            ? 'Configure pixel size, aspect ratio, file size and format.'
-            : 'This document requires custom dimensions.'}
-        </p>
-      )}
+      <p className="mt-1 text-xs text-neutral-600">
+        Enter pixel dimensions, file size and format for your image.
+      </p>
 
       <fieldset
-        disabled={!enabled}
-        className={`mt-3 grid grid-cols-2 gap-3 ${enabled ? '' : 'opacity-50'}`}
+        className="mt-3 grid grid-cols-2 gap-3"
       >
         <Field label="Width (px)" value={width} onChange={setWidth} error={errors.width} />
         <Field label="Height (px)" value={height} onChange={setHeight} error={errors.height} />
@@ -482,10 +397,10 @@ function CustomSettingsCard({
         </label>
       </fieldset>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
         <span className="text-neutral-700">
           Aspect ratio:{' '}
-          {enabled && parsed.w !== null && parsed.h !== null ? (
+          {parsed.w !== null && parsed.h !== null ? (
             <span className="font-semibold text-black">
               {ratioLabel(parsed.w, parsed.h)} — locked to width ÷ height
             </span>
@@ -493,13 +408,6 @@ function CustomSettingsCard({
             <span className="text-neutral-600">derived from width ÷ height</span>
           )}
         </span>
-        <button
-          type="button"
-          onClick={applyDefaults}
-          className="font-medium text-black underline hover:text-yellow-700"
-        >
-          Reset to Default
-        </button>
       </div>
     </section>
   );

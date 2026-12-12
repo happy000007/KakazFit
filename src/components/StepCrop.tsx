@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import Cropper from 'react-easy-crop';
 import 'react-easy-crop/react-easy-crop.css';
 import type { Area, Point, ProcessingSettings, ProcessResult } from '../types';
@@ -8,7 +9,7 @@ import {
   loadImage,
   resizeToExact,
 } from '../lib/image';
-import { aspectOf, ratioLabel } from '../lib/ratio';
+import { aspectOf, parseDimension, parseKB, ratioLabel } from '../lib/ratio';
 import Alert from './Alert';
 import {
   IconChevronLeft,
@@ -31,6 +32,7 @@ interface Props {
   onZoomChange: (z: number) => void;
   onRotationChange: (r: number) => void;
   onAreaChange: (a: Area) => void;
+  onSettingsChange: (next: ProcessingSettings) => void;
   onBack: () => void;
   onDone: (result: ProcessResult) => void;
 }
@@ -48,11 +50,13 @@ export default function StepCrop({
   onZoomChange,
   onRotationChange,
   onAreaChange,
+  onSettingsChange,
   onBack,
   onDone,
 }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [customEditorOpen, setCustomEditorOpen] = useState(false);
 
   // Exact ratio from the preset — never rounded or approximated.
   const aspect = aspectOf(settings.width, settings.height);
@@ -203,6 +207,14 @@ export default function StepCrop({
             >
               <IconRefresh className="h-4 w-4" /> Reset view
             </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              aria-expanded={customEditorOpen}
+              onClick={() => setCustomEditorOpen((open) => !open)}
+            >
+              Custom Edit
+            </button>
             <div className="w-full sm:ml-auto sm:w-auto">
               <button
                 type="button"
@@ -215,6 +227,17 @@ export default function StepCrop({
             </div>
           </div>
 
+          {customEditorOpen && (
+            <CustomEditPanel
+              settings={settings}
+              onApply={(next) => {
+                onSettingsChange(next);
+                setCustomEditorOpen(false);
+              }}
+              onCancel={() => setCustomEditorOpen(false)}
+            />
+          )}
+
           {error && <Alert kind="error">{error}</Alert>}
           <p className="text-xs text-neutral-600">
             The crop box is locked to {ratioLabel(settings.width, settings.height)}. Rotation
@@ -223,5 +246,117 @@ export default function StepCrop({
         </div>
       </div>
     </div>
+  );
+}
+
+function CustomEditPanel({
+  settings,
+  onApply,
+  onCancel,
+}: {
+  settings: ProcessingSettings;
+  onApply: (next: ProcessingSettings) => void;
+  onCancel: () => void;
+}) {
+  const [width, setWidth] = useState(String(settings.width));
+  const [height, setHeight] = useState(String(settings.height));
+  const [minKB, setMinKB] = useState(String(settings.minKB));
+  const [maxKB, setMaxKB] = useState(String(settings.maxKB));
+  const [format, setFormat] = useState(settings.format);
+  const parsedWidth = parseDimension(width);
+  const parsedHeight = parseDimension(height);
+  const parsedMinKB = parseKB(minKB);
+  const parsedMaxKB = parseKB(maxKB);
+  const errors = {
+    width: parsedWidth === null ? 'Enter a whole number from 1–4000.' : undefined,
+    height: parsedHeight === null ? 'Enter a whole number from 1–4000.' : undefined,
+    minKB: parsedMinKB === null ? 'Enter 0.1–4000 KB.' : undefined,
+    maxKB:
+      parsedMaxKB === null
+        ? 'Enter 0.1–4000 KB.'
+        : parsedMinKB !== null && parsedMaxKB < parsedMinKB
+          ? 'Max must be greater than or equal to min.'
+          : undefined,
+  };
+  const hasErrors = Object.values(errors).some(Boolean);
+
+  const apply = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (
+      hasErrors ||
+      parsedWidth === null ||
+      parsedHeight === null ||
+      parsedMinKB === null ||
+      parsedMaxKB === null
+    ) {
+      return;
+    }
+
+    onApply({
+      mode: 'custom',
+      width: parsedWidth,
+      height: parsedHeight,
+      minKB: parsedMinKB,
+      maxKB: parsedMaxKB,
+      format,
+    });
+  };
+
+  return (
+    <form onSubmit={apply} className="rounded-lg border border-neutral-300 bg-neutral-50 p-4">
+      <h2 className="text-sm font-semibold text-black">Custom output settings</h2>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <EditorField label="Width (px)" value={width} onChange={setWidth} error={errors.width} />
+        <EditorField label="Height (px)" value={height} onChange={setHeight} error={errors.height} />
+        <EditorField label="Min size (KB)" value={minKB} onChange={setMinKB} error={errors.minKB} />
+        <EditorField label="Max size (KB)" value={maxKB} onChange={setMaxKB} error={errors.maxKB} />
+        <label className="col-span-2 block">
+          <span className="text-xs font-medium text-neutral-600">Output format</span>
+          <select
+            className="input mt-1"
+            value={format}
+            onChange={(event) => setFormat(event.target.value as ProcessingSettings['format'])}
+          >
+            <option value="jpeg">JPEG (compressed)</option>
+            <option value="png">PNG (lossless)</option>
+          </select>
+        </label>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="submit" className="btn-primary" disabled={hasErrors}>
+          Apply settings
+        </button>
+        <button type="button" className="btn-secondary" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function EditorField({
+  label,
+  value,
+  onChange,
+  error,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+}) {
+  return (
+    <label className="block">
+      <span className="text-xs font-medium text-neutral-600">{label}</span>
+      <input
+        type="number"
+        inputMode="decimal"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        aria-invalid={Boolean(error)}
+        className={`input mt-1 ${error ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : ''}`}
+      />
+      {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+    </label>
   );
 }

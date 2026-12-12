@@ -70,6 +70,9 @@ export default function StepResult({
           <p className="mt-3 text-xs text-neutral-600">
             Preview shown at 2× • actual file is exactly {result.width} × {result.height} px
           </p>
+          <button type="button" className="btn-primary mt-4 w-full" onClick={download}>
+            <IconDownload className="h-4 w-4" /> Download {ext.toUpperCase()}
+          </button>
         </section>
 
         <section className="card p-6">
@@ -122,9 +125,6 @@ export default function StepResult({
           )}
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <button type="button" className="btn-primary" onClick={download}>
-              <IconDownload className="h-4 w-4" /> Download {ext.toUpperCase()}
-            </button>
             <button type="button" className="btn-secondary" onClick={onEditAgain}>
               <IconCrop className="h-4 w-4" /> Edit Again
             </button>

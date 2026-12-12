@@ -77,6 +77,22 @@
   animation: lockPulse 2.4s ease-in-out infinite;
 }
 
+.exam-reminder-track {
+  display: flex;
+  width: max-content;
+  animation: examReminderScroll 22s linear infinite;
+}
+
+.exam-reminder-track::after {
+  content: 'Verify your photo dimensions and file size against the official exam requirements before uploading.';
+  padding-left: 3rem;
+}
+
+@keyframes examReminderScroll {
+  from { transform: translateX(100vw); }
+  to { transform: translateX(-100%); }
+}
+
 /* "Diwali lights" highlight on the Unlock Custom Settings button — a warm
    gold sweep plus a small glow and shake, to draw the eye to the option
    without looking like an error or a broken state. */
@@ -132,7 +148,16 @@
 @media (prefers-reduced-motion: reduce) {
   .unlock-cta,
   .unlock-cta::before,
-  .unlock-cta-content {
+  .unlock-cta-content,
+  .exam-reminder-track {
     animation: none;
+  }
+  .exam-reminder-track {
+    width: auto;
+    white-space: normal;
+    padding: 0 0.75rem;
+  }
+  .exam-reminder-track::after {
+    content: none;
   }
 }

@@ -268,6 +268,7 @@ export default function App() {
                 onZoomChange={setZoom}
                 onRotationChange={setRotation}
                 onAreaChange={setAreaPixels}
+                onSettingsChange={commitSettings}
                 onBack={() => goToStep(3)}
                 onDone={handleProcessed}
               />
