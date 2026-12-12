@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   DocumentPreset,
   ExamPreset,
@@ -256,6 +256,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 /* ------------------------------------------------------------------ */
 
+const COMMIT_DEBOUNCE_MS = 300;
+
+/** Order-independent fingerprint used to skip no-op commits to the parent. */
+const signatureOf = (s: ProcessingSettings) =>
+  `${s.mode}|${s.width}|${s.height}|${s.format}|${s.minKB}|${s.maxKB}`;
+
 function CustomSettingsCard({
   doc,
   settings,
@@ -299,29 +305,68 @@ function CustomSettingsCard({
     return ASPECT_PRESETS.some((p) => p.id === label) ? label : 'custom';
   }, [parsed.w, parsed.h]);
 
-  useEffect(() => {
-    onValidChange(!enabled || !hasErrors);
-  }, [enabled, hasErrors, onValidChange]);
+  /* ---------- Decoupled commit pipeline ----------
+     Keystrokes only update local state. The parent is notified:
+     - after typing pauses for COMMIT_DEBOUNCE_MS, and
+     - only if the resulting settings actually differ from what the
+       parent already holds.
+     This stops the per-keystroke parent re-render storm that caused
+     the page jump/flicker. */
+
+  const lastCommittedRef = useRef(signatureOf(settings));
+  const pendingRef = useRef<ProcessingSettings | null>(null);
+
+  const commitNow = useCallback(
+    (next: ProcessingSettings) => {
+      pendingRef.current = null;
+      lastCommittedRef.current = signatureOf(next);
+      onCommit(next);
+    },
+    [onCommit],
+  );
 
   useEffect(() => {
     if (!enabled || hasErrors) return;
-    if (
-      parsed.w === null ||
-      parsed.h === null ||
-      parsed.min === null ||
-      parsed.max === null
-    ) {
+    if (parsed.w === null || parsed.h === null || parsed.min === null || parsed.max === null) {
       return;
     }
-    onCommit({
+
+    const next: ProcessingSettings = {
       mode: 'custom',
       width: parsed.w,
       height: parsed.h,
       format,
       minKB: parsed.min,
       maxKB: parsed.max,
-    });
-  }, [enabled, hasErrors, parsed, format, onCommit]);
+    };
+
+    if (signatureOf(next) === lastCommittedRef.current) {
+      pendingRef.current = null;
+      return; // parent already has this exact value — nothing to do
+    }
+
+    pendingRef.current = next;
+    const t = window.setTimeout(() => commitNow(next), COMMIT_DEBOUNCE_MS);
+    return () => window.clearTimeout(t); // typing again restarts the timer
+  }, [enabled, hasErrors, parsed, format, commitNow]);
+
+  // Flush a pending commit on unmount (e.g. user clicks "Continue to Crop"
+  // within the debounce window) so the final typed value is never lost.
+  useEffect(
+    () => () => {
+      if (pendingRef.current) commitNow(pendingRef.current);
+    },
+    [commitNow],
+  );
+
+  // Notify validity only when it actually flips — not on every render.
+  const lastValidRef = useRef<boolean | null>(null);
+  useEffect(() => {
+    const valid = !enabled || !hasErrors;
+    if (lastValidRef.current === valid) return;
+    lastValidRef.current = valid;
+    onValidChange(valid);
+  }, [enabled, hasErrors, onValidChange]);
 
   const toggleCustom = (nextEnabled: boolean) => {
     setEnabled(nextEnabled);
@@ -332,7 +377,7 @@ function CustomSettingsCard({
       setFormat(d.format);
       setMinKB(String(d.minKB));
       setMaxKB(String(d.maxKB));
-      onCommit(d);
+      commitNow(d); // discrete action → commit immediately
     }
   };
 
@@ -353,7 +398,7 @@ function CustomSettingsCard({
     setFormat(d.format);
     setMinKB(String(d.minKB));
     setMaxKB(String(d.maxKB));
-    onCommit(d);
+    commitNow(d); // discrete action → commit immediately
   };
 
   if (!isCustomOnly && !enabled) {
