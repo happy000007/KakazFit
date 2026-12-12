@@ -76,3 +76,63 @@
 .animate-lock-badge {
   animation: lockPulse 2.4s ease-in-out infinite;
 }
+
+/* "Diwali lights" highlight on the Unlock Custom Settings button — a warm
+   gold sweep plus a small glow and shake, to draw the eye to the option
+   without looking like an error or a broken state. */
+@keyframes unlockGlow {
+  0%, 100% { box-shadow: 0 0 0 rgba(250, 204, 21, 0); }
+  50% { box-shadow: 0 0 14px 2px rgba(250, 204, 21, 0.55); }
+}
+
+@keyframes unlockSweep {
+  0% { transform: translateX(-130%) skewX(-12deg); }
+  55%, 100% { transform: translateX(230%) skewX(-12deg); }
+}
+
+@keyframes unlockShake {
+  0%, 88%, 100% { transform: translateX(0); }
+  90% { transform: translateX(-2px); }
+  93% { transform: translateX(2px); }
+  96% { transform: translateX(-1px); }
+}
+
+.unlock-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  animation: unlockGlow 2.6s ease-in-out infinite;
+}
+
+.unlock-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(250, 204, 21, 0) 30%,
+    rgba(255, 247, 194, 0.9) 50%,
+    rgba(250, 204, 21, 0) 70%,
+    transparent 100%
+  );
+  transform: translateX(-130%) skewX(-12deg);
+  animation: unlockSweep 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.unlock-cta-content {
+  position: relative;
+  z-index: 1;
+  animation: unlockShake 3.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-cta,
+  .unlock-cta::before,
+  .unlock-cta-content {
+    animation: none;
+  }
+}
