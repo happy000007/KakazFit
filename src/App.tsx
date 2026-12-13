@@ -44,6 +44,7 @@ export default function App() {
   const activeDoc = isCustomizeMode ? CUSTOMIZE_DOC : doc;
 
   useEffect(() => {
+    if (step === 3) return;
     window.scrollTo({ top: 0 });
   }, [step]);
 
