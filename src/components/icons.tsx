@@ -53,6 +53,16 @@ export const IconDownload = (p: SVGProps<SVGSVGElement>) => (
   </Svg>
 );
 
+export const IconShare = (p: SVGProps<SVGSVGElement>) => (
+  <Svg {...p}>
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="m8.7 10.7 6.6-4.4" />
+    <path d="m8.7 13.3 6.6 4.4" />
+  </Svg>
+);
+
 export const IconRotateLeft = (p: SVGProps<SVGSVGElement>) => (
   <Svg {...p}>
     <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />

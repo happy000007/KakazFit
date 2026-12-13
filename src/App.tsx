@@ -161,19 +161,13 @@ export default function App() {
         setRotation(0);
         setAreaPixels(null);
         replaceResult(null);
-        if (!isCustomizeMode) {
-          // Exam presets are already ratio/size-locked, so jump straight to crop.
-          setStep(4);
-        }
-        // Customize Image: stay on Settings. StepSettings auto-scrolls to the
-        // ratio/pixel-size/target-KB controls and reveals a "Continue to Crop"
-        // button once the image has loaded, so settings are always reviewed
-        // and submitted before anything is cropped or saved.
+        // Keep the user on Settings so its shared upload-complete scroll and
+        // Continue to Crop action are available for both presets and custom work.
       } catch (e) {
         setFileError(e instanceof Error ? e.message : 'Could not read that file.');
       }
     },
-    [replaceResult, isCustomizeMode],
+    [replaceResult],
   );
 
   const handleProcessed = useCallback(

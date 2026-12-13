@@ -67,6 +67,7 @@ export default function StepSettings({
     settings.minKB <= settings.maxKB;
 
   const settingsSectionRef = useRef<HTMLDivElement>(null);
+  const continueButtonRef = useRef<HTMLButtonElement>(null);
   const prevHasImage = useRef(hasImage);
 
   /* ---------------- Image preview ---------------- */
@@ -90,16 +91,13 @@ export default function StepSettings({
   }, [fileError]);
   /* ----------------------------------------------- */
 
-  /**
-   * Customize Image: once a fresh image has just been uploaded, scroll down
-   * to the ratio / pixel size / target KB controls so the user reviews and
-   * submits them before continuing — instead of silently keeping whatever
-   * defaults were pre-filled. Does not fire when returning to this step with
-   * an image already attached (e.g. navigating Back from the crop screen).
-   */
+  /** After a fresh upload, gently bring the next action into view. */
   useEffect(() => {
-    if (isCustomizeMode && !prevHasImage.current && hasImage) {
-      settingsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!prevHasImage.current && hasImage) {
+      (settingsSectionRef.current ?? continueButtonRef.current)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
     }
     prevHasImage.current = hasImage;
   }, [hasImage, isCustomizeMode]);
@@ -122,11 +120,10 @@ export default function StepSettings({
           : `${exam.name} • the fixed preset loads automatically.`}
       </p>
 
-      {isCustomizeMode && (
-        <section className="mt-5">
+      <section className="mt-5">
           <div className="exam-reminder overflow-hidden rounded-lg border border-amber-300 bg-amber-50 py-2">
             <p className="exam-reminder-track whitespace-nowrap text-sm font-semibold text-amber-950">
-              Verify your photo dimensions and file size against the official exam requirements before uploading.
+              Verify your photo dimensions and file size against your exam's official requirements before uploading.
             </p>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -147,8 +144,7 @@ export default function StepSettings({
               UKSSSC Official Website
             </a>
           </div>
-        </section>
-      )}
+      </section>
 
       {/* Upload */}
       <section className={`card p-5 ${isCustomizeMode ? 'mt-4' : 'mt-5'}`}>
@@ -172,7 +168,7 @@ export default function StepSettings({
                 </div>
               )}
 
-              {hasImage && isCustomizeMode && (
+              {hasImage && (
                 <div className="mt-3">
                   <Alert kind="info">
                     Image added. Check the ratio, pixel size and target KB below, then continue.
@@ -208,19 +204,18 @@ export default function StepSettings({
       {/* Action button — directly below the settings area, no scrolling back up */}
       {settingsValid && hasImage && (
         <button
+          ref={continueButtonRef}
           type="button"
           onClick={onUseExistingImage}
           disabled={settingsPending}
           aria-busy={settingsPending}
           className={`mt-5 w-full disabled:cursor-not-allowed disabled:opacity-60 ${
-            isCustomizeMode ? 'btn-primary' : 'btn-secondary'
+            'btn-primary'
           }`}
         >
           {settingsPending
             ? 'Applying settings…'
-            : isCustomizeMode
-              ? 'Continue to Crop →'
-              : 'Keep current image — return to crop'}
+            : 'Continue to Crop →'}
         </button>
       )}
     </div>

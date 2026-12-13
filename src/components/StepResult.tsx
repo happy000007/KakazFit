@@ -1,9 +1,10 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import type { DocumentPreset, ExamPreset, ProcessingSettings, ProcessResult } from '../types';
 import { extensionFor } from '../lib/image';
 import { ratioLabel } from '../lib/ratio';
 import Alert from './Alert';
-import { IconChevronLeft, IconCrop, IconDownload, IconRefresh } from './icons';
+import { IconChevronLeft, IconCrop, IconDownload, IconRefresh, IconShare } from './icons';
 
 interface Props {
   result: ProcessResult;
@@ -24,6 +25,9 @@ export default function StepResult({
 }: Props) {
   const ext = extensionFor(result.format);
   const filename = `kakazfit-${exam.id}-${doc.id}-${result.width}x${result.height}.${ext}`;
+  const [sharing, setSharing] = useState(false);
+  const [shareMessage, setShareMessage] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<string | null>(null);
   const withinRange =
     (settings.minKB <= 0 || result.sizeKB >= settings.minKB) &&
     (settings.maxKB <= 0 || result.sizeKB <= settings.maxKB);
@@ -35,6 +39,34 @@ export default function StepResult({
     document.body.appendChild(a);
     a.click();
     a.remove();
+  };
+
+  const share = async () => {
+    setSharing(true);
+    setShareMessage(null);
+    setShareError(null);
+    try {
+      const file = new File([result.blob], filename, {
+        type: result.blob.type || `image/${ext}`,
+      });
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: `${doc.name} — ${exam.name}`,
+          text: 'Image processed with KakazFit.',
+        });
+        setShareMessage('Image shared successfully.');
+      } else {
+        const dataUrl = await blobToDataUrl(result.blob);
+        await navigator.clipboard.writeText(dataUrl);
+        setShareMessage('Image link copied. Paste it into a browser or compatible app to share.');
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setShareError(error instanceof Error ? error.message : 'Could not share this image.');
+    } finally {
+      setSharing(false);
+    }
   };
 
   return (
@@ -73,6 +105,25 @@ export default function StepResult({
           <button type="button" className="btn-primary mt-4 w-full" onClick={download}>
             <IconDownload className="h-4 w-4" /> Download {ext.toUpperCase()}
           </button>
+          <button
+            type="button"
+            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border-2 border-green-700 bg-green-600 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 disabled:cursor-not-allowed disabled:opacity-60"
+            onClick={share}
+            disabled={sharing}
+          >
+            <IconShare className="h-4 w-4" />
+            {sharing ? 'Preparing to share…' : 'Share with others'}
+          </button>
+          {shareMessage && (
+            <div className="mt-3 w-full">
+              <Alert kind="info">{shareMessage}</Alert>
+            </div>
+          )}
+          {shareError && (
+            <div className="mt-3 w-full">
+              <Alert kind="error">{shareError}</Alert>
+            </div>
+          )}
         </section>
 
         <section className="card p-6">
@@ -136,6 +187,18 @@ export default function StepResult({
       </div>
     </div>
   );
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Could not create a shareable image link.'));
+    };
+    reader.onerror = () => reject(reader.error ?? new Error('Could not read the processed image.'));
+    reader.readAsDataURL(blob);
+  });
 }
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
