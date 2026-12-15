@@ -155,32 +155,27 @@ export default function StepSettings({
           JPG, JPEG or PNG. Everything is processed locally in your browser.
         </p>
         <div className="mt-3">
-          {settingsValid ? (
-            <>
-              <Dropzone onFile={handleFile} />
+          <Dropzone onFile={handleFile} disabled={!settingsValid} />
+          <p className="mt-2 min-h-4 text-xs text-neutral-600" aria-live="polite">
+            {settingsValid ? '\u00a0' : 'Enter valid custom settings to enable upload.'}
+          </p>
 
-              {/* Instant preview of the uploaded (or previously attached) image */}
-              {(previewUrl ?? imageUrl) && (
-                <div className="mt-3 flex justify-center rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-                  <img
-                    src={previewUrl ?? imageUrl ?? undefined}
-                    alt="Uploaded image preview"
-                    className="max-h-64 w-auto rounded object-contain"
-                  />
-                </div>
-              )}
+          {/* Instant preview of the uploaded (or previously attached) image */}
+          {(previewUrl ?? imageUrl) && (
+            <div className="mt-3 flex justify-center rounded-lg border border-neutral-200 bg-neutral-50 p-3">
+              <img
+                src={previewUrl ?? imageUrl ?? undefined}
+                alt="Uploaded image preview"
+                className="max-h-64 w-auto rounded object-contain"
+              />
+            </div>
+          )}
 
-              {hasImage && (
-                <div className="mt-3">
-                  <Alert kind="info">
-                    Image added. Check the ratio, pixel size and target KB below, then continue.
-                  </Alert>
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="rounded-lg border border-dashed border-neutral-300 bg-neutral-100 p-8 text-center text-sm text-neutral-600">
-              Enter valid custom settings to enable upload.
+          {hasImage && (
+            <div className="mt-3">
+              <Alert kind="info">
+                Image added. Check the ratio, pixel size and target KB below, then continue.
+              </Alert>
             </div>
           )}
         </div>
@@ -441,17 +436,27 @@ function Field({
 
 /* ------------------------------------------------------------------ */
 
-function Dropzone({ onFile }: { onFile: (f: File) => void }) {
+function Dropzone({
+  onFile,
+  disabled,
+}: {
+  onFile: (f: File) => void;
+  disabled: boolean;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragActive, setDragActive] = useState(false);
 
   return (
     <div
       role="button"
-      tabIndex={0}
+      tabIndex={disabled ? -1 : 0}
       aria-label="Upload image"
-      onClick={() => inputRef.current?.click()}
+      aria-disabled={disabled}
+      onClick={() => {
+        if (!disabled) inputRef.current?.click();
+      }}
       onKeyDown={(e) => {
+        if (disabled) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           inputRef.current?.click();
@@ -459,19 +464,24 @@ function Dropzone({ onFile }: { onFile: (f: File) => void }) {
       }}
       onDragOver={(e) => {
         e.preventDefault();
-        setDragActive(true);
+        if (!disabled) setDragActive(true);
       }}
       onDragLeave={() => setDragActive(false)}
       onDrop={(e) => {
         e.preventDefault();
         setDragActive(false);
+        if (disabled) return;
         const file = e.dataTransfer.files && e.dataTransfer.files[0];
         if (file) onFile(file);
       }}
-      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 text-center transition-all active:scale-[0.99] ${
-        dragActive
-          ? 'border-black bg-yellow-100'
-          : 'border-neutral-400 bg-neutral-50 hover:border-black hover:bg-yellow-50/70'
+      className={`flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-8 text-center transition-all ${
+        disabled
+          ? 'cursor-not-allowed border-neutral-300 bg-neutral-100 opacity-60'
+          : `cursor-pointer active:scale-[0.99] ${
+              dragActive
+                ? 'border-black bg-yellow-100'
+                : 'border-neutral-400 bg-neutral-50 hover:border-black hover:bg-yellow-50/70'
+            }`
       }`}
     >
       <IconUpload className="pointer-events-none h-7 w-7 text-black" />
@@ -487,6 +497,7 @@ function Dropzone({ onFile }: { onFile: (f: File) => void }) {
         type="file"
         accept=".jpg,.jpeg,.png,image/jpeg,image/png"
         className="hidden"
+        disabled={disabled}
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
           const file = e.target.files && e.target.files[0];
