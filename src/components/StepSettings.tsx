@@ -67,7 +67,6 @@ export default function StepSettings({
     settings.minKB <= settings.maxKB;
 
   const settingsSectionRef = useRef<HTMLDivElement>(null);
-  const uploadSectionRef = useRef<HTMLElement>(null);
   const continueButtonRef = useRef<HTMLButtonElement>(null);
   const prevHasImage = useRef(hasImage);
 
@@ -85,10 +84,6 @@ export default function StepSettings({
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
-
-  useEffect(() => {
-    uploadSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
 
   // If the parent rejects the file, don't leave a misleading preview up
   useEffect(() => {
@@ -153,7 +148,6 @@ export default function StepSettings({
 
       {/* Upload */}
       <section
-        ref={uploadSectionRef}
         className={`card scroll-mt-4 p-5 ${isCustomizeMode ? 'mt-4' : 'mt-5'}`}
       >
         <h2 className="text-sm font-semibold text-black">Upload your image</h2>
@@ -438,7 +432,9 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
-      {error && <span className="mt-1 block text-xs text-red-600">{error}</span>}
+      <span className="mt-1 block min-h-8 text-xs text-red-600">
+        {error ?? '\u00a0'}
+      </span>
     </label>
   );
 }

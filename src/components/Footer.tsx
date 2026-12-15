@@ -5,6 +5,9 @@ export default function Footer() {
         <span>© {new Date().getFullYear()} KakazFit</span>
         <span>All processing happens locally in your browser.</span>
       </div>
+      <div className="border-t border-neutral-200 bg-neutral-50 px-4 py-3 text-center text-xs text-neutral-600">
+        Developed by the team — Chief Engineers: Punit Pichai, Manoj Musk, and Ankit Zukerburg.
+      </div>
     </footer>
   );
 }
