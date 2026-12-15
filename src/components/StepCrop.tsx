@@ -144,8 +144,8 @@ export default function StepCrop({
         </span>
       </div>
 
-      <div className="card mt-5 overflow-hidden">
-        <div className="relative h-[300px] w-full bg-neutral-900 sm:h-[420px]">
+      <div className="card mt-3 overflow-hidden sm:mt-5">
+        <div className="relative h-[min(34dvh,260px)] min-h-[190px] w-full bg-neutral-900 sm:h-[420px]">
           <Cropper
             image={imageSrc}
             crop={crop}
@@ -163,9 +163,9 @@ export default function StepCrop({
           />
         </div>
 
-        <div className="space-y-4 border-t border-neutral-200 bg-white p-4 sm:p-5">
-          <div className="flex items-center gap-3">
-            <span className="w-12 shrink-0 text-xs font-semibold text-neutral-700">Zoom</span>
+        <div className="space-y-2 border-t border-neutral-200 bg-white p-3 sm:space-y-4 sm:p-5">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <span className="w-10 shrink-0 text-xs font-semibold text-neutral-700 sm:w-12">Zoom</span>
             <input
               type="range"
               aria-label="Zoom"
@@ -176,29 +176,29 @@ export default function StepCrop({
               onChange={(e) => onZoomChange(Number(e.target.value))}
               className="h-2 flex-1 accent-black"
             />
-            <span className="w-12 shrink-0 text-right font-mono text-xs font-semibold text-neutral-800">
+            <span className="w-10 shrink-0 text-right font-mono text-xs font-semibold text-neutral-800 sm:w-12">
               {Math.round(zoom * 100)}%
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary w-full px-2 py-2 text-xs sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm"
               onClick={() => onRotationChange((rotation + 270) % 360)}
             >
               <IconRotateLeft className="h-4 w-4" /> Rotate left
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary w-full px-2 py-2 text-xs sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm"
               onClick={() => onRotationChange((rotation + 90) % 360)}
             >
               <IconRotateRight className="h-4 w-4" /> Rotate right
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary w-full px-2 py-2 text-xs sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm"
               onClick={() => {
                 onCropChange({ x: 0, y: 0 });
                 onZoomChange(1);
@@ -209,16 +209,16 @@ export default function StepCrop({
             </button>
             <button
               type="button"
-              className="btn-secondary"
+              className="btn-secondary w-full px-2 py-2 text-xs sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm"
               aria-expanded={customEditorOpen}
               onClick={() => setCustomEditorOpen((open) => !open)}
             >
               Custom Edit
             </button>
-            <div className="w-full sm:ml-auto sm:w-auto">
+            <div className="col-span-2 sm:ml-auto sm:w-auto">
               <button
                 type="button"
-                className="btn-primary w-full sm:w-auto"
+                className="btn-primary w-full px-3 py-2 text-xs sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm"
                 onClick={process}
                 disabled={busy || !areaPixels}
               >
@@ -239,7 +239,7 @@ export default function StepCrop({
           )}
 
           {error && <Alert kind="error">{error}</Alert>}
-          <p className="text-xs text-neutral-600">
+          <p className="hidden text-xs text-neutral-600 sm:block">
             The crop box is locked to {ratioLabel(settings.width, settings.height)}. Rotation
             recalculates the crop area automatically — the image is never stretched.
           </p>
