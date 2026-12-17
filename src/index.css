@@ -216,8 +216,10 @@ header.sticky a[href="#top"] > span:first-child {
 }
 
 header.sticky nav a {
-  border: 2px solid transparent;
+  border: 2px solid #000000;
   border-radius: 9px;
+  background: #FFFFFF;
+  box-shadow: 2px 2px 0 #000000;
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -511,10 +513,6 @@ section#about > div > div.grid > div {
 footer {
   border-top: 3px solid #000000;
   background: #FFFFFF;
-}
-
-footer > div:last-child {
-  border-top: 3px solid #000000;
 }
 
 .footer-credit-banner {

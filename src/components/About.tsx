@@ -14,6 +14,22 @@ export default function About() {
         <h2 className="border-l-4 border-yellow-400 pl-3 text-xl font-extrabold text-black">
           About KakazFit
         </h2>
+        <div className="footer-credit-banner mt-5" role="group" aria-label="Developer credits">
+          <p className="footer-credit-track">
+            <span className="footer-credit-copy">
+              Developed by the team — Chief Engineers:{' '}
+              <span className="footer-credit-name credit-name-one">Punit Pichai</span>,{' '}
+              <span className="footer-credit-name credit-name-two">Manoj Musk</span>, and{' '}
+              <span className="footer-credit-name credit-name-three">Ankit Zukerburg</span>.
+            </span>
+            <span className="footer-credit-copy" aria-hidden="true">
+              Developed by the team — Chief Engineers:{' '}
+              <span className="footer-credit-name credit-name-one">Punit Pichai</span>,{' '}
+              <span className="footer-credit-name credit-name-two">Manoj Musk</span>, and{' '}
+              <span className="footer-credit-name credit-name-three">Ankit Zukerburg</span>.
+            </span>
+          </p>
+        </div>
         <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-600">
           KakazFit prepares application photographs, signatures and thumb impressions for UKPSC,
           UKSSSC, Uttarakhand D.El.Ed, SSC, and any custom form via Customize Image. It resizes to
