@@ -8,25 +8,32 @@
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-paper font-sans text-neutral-900 antialiased;
+    @apply bg-paper font-sans text-neutral-950 antialiased;
+  }
+  ::selection {
+    background: #C7FF2E;
+    color: #000000;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-xl border-2 border-black bg-white text-neutral-900 shadow-sm;
+    @apply rounded-2xl border-[3px] border-black bg-white text-neutral-950;
+    box-shadow: 7px 7px 0 #000000;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border-2 border-black bg-yellow-400 px-4 py-2.5 text-sm font-bold text-black transition-all hover:bg-yellow-300 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-[3px] border-black bg-[#C7FF2E] px-5 py-3 text-sm font-black text-black transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 4px 4px 0 #000000;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-800 transition-all hover:border-black hover:bg-neutral-50 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-[3px] border-black bg-white px-5 py-3 text-sm font-black text-black transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-yellow-300 disabled:cursor-not-allowed disabled:opacity-50;
+    box-shadow: 4px 4px 0 #000000;
   }
   .input {
-    @apply w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-black focus:outline-none focus:ring-2 focus:ring-yellow-400/40 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500;
+    @apply w-full rounded-xl border-[3px] border-black bg-white px-3 py-2.5 text-sm font-bold text-neutral-950 outline-none transition-all placeholder:text-neutral-500 focus:bg-[#FFFBEA] focus:ring-4 focus:ring-[#C7FF2E]/70 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-neutral-500;
   }
   .chip {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-xs font-medium;
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-lg border-2 border-black px-2.5 py-1 text-xs font-black;
   }
   .checker {
     background-color: #ffffff;
@@ -159,5 +166,406 @@
   }
   .exam-reminder-track::after {
     content: none;
+  }
+}
+
+/* Neo-brutalist application shell */
+body {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(0, 0, 0, 0.07) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+button,
+a,
+input,
+select {
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+button:active,
+.btn-primary:active,
+.btn-secondary:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000000;
+}
+
+/* Header */
+header.sticky {
+  border-bottom: 3px solid #000000;
+  background: #C7FF2E;
+  box-shadow: 0 5px 0 #000000;
+}
+
+header.sticky > div {
+  max-width: 64rem;
+}
+
+header.sticky a[href="#top"] > span:first-child {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #000000;
+  border-radius: 12px;
+  background: #000000;
+  color: #C7FF2E;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+header.sticky nav a {
+  border: 2px solid transparent;
+  border-radius: 9px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+header.sticky nav a:hover {
+  border-color: #000000;
+  background: #FFFBEA;
+  box-shadow: 3px 3px 0 #000000;
+  transform: translate(-1px, -1px);
+}
+
+/* Main workflow */
+main {
+  background: rgba(255, 251, 234, 0.82);
+}
+
+main > div:first-child {
+  max-width: 70rem;
+  padding-bottom: 4rem;
+}
+
+main h1,
+main h2,
+main h3 {
+  letter-spacing: -0.025em;
+}
+
+main h1 {
+  font-weight: 950;
+  text-transform: none;
+}
+
+main h1.border-l-4 {
+  border-left-width: 8px;
+  border-left-color: #C7FF2E;
+  border-radius: 0 7px 7px 0;
+}
+
+/* Progress stepper */
+nav[aria-label="Progress"] {
+  padding: 12px 10px 10px;
+  border: 3px solid #000000;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 6px 6px 0 #000000;
+}
+
+nav[aria-label="Progress"] li button {
+  min-width: 58px;
+  border: 0;
+}
+
+nav[aria-label="Progress"] li button > span:first-child {
+  border: 3px solid #000000;
+  border-radius: 10px;
+  background: #FFFBEA;
+  box-shadow: 3px 3px 0 #000000;
+  font-weight: 950;
+}
+
+nav[aria-label="Progress"] li button > span:last-child {
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  font-weight: 800;
+}
+
+nav[aria-label="Progress"] li button > span.bg-yellow-300 {
+  background: #C7FF2E;
+  border: 2px solid #000000;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+nav[aria-label="Progress"] li button > span.bg-yellow-400 {
+  background: #C7FF2E;
+}
+
+nav[aria-label="Progress"] li button:disabled > span:first-child {
+  box-shadow: none;
+}
+
+nav[aria-label="Progress"] li > div {
+  height: 3px;
+  margin-top: 18px;
+  background: #000000;
+  opacity: 0.18;
+}
+
+nav[aria-label="Progress"] li > div.bg-black {
+  opacity: 1;
+}
+
+/* Cards and interactive panels */
+.card {
+  border-radius: 18px;
+  border-width: 3px;
+  background: #FFFFFF;
+  box-shadow: 7px 7px 0 #000000;
+}
+
+.card button,
+.card [role="button"],
+.card input,
+.card select {
+  font-family: inherit;
+}
+
+button.card,
+button.card.group {
+  border-radius: 18px;
+  border-width: 3px;
+  background: #FFFFFF;
+  box-shadow: 7px 7px 0 #000000;
+  transition: transform 150ms ease, box-shadow 150ms ease, background 150ms ease;
+}
+
+button.card:hover,
+button.card.group:hover {
+  background: #ECFFB8;
+  box-shadow: 10px 10px 0 #000000;
+  transform: translate(-3px, -3px);
+  ring: 0;
+}
+
+button.card[aria-pressed="true"],
+button.card.group[aria-pressed="true"] {
+  background: #C7FF2E;
+  box-shadow: 4px 4px 0 #000000;
+  transform: translate(-1px, -1px);
+  outline: 3px solid #000000;
+  outline-offset: 4px;
+}
+
+button.card > div:last-child > div:last-child,
+button.card.group > div:last-child > div:last-child {
+  height: 10px;
+  border-top: 3px solid #000000;
+  background: #C7FF2E;
+}
+
+button.card .chip,
+button.card.group .chip {
+  border-width: 2px;
+  border-radius: 8px;
+}
+
+.btn-primary,
+.btn-secondary {
+  border-width: 3px;
+  border-radius: 12px;
+  font-weight: 950;
+  text-transform: none;
+  box-shadow: 4px 4px 0 #000000;
+}
+
+.btn-primary {
+  background: #C7FF2E;
+  color: #000000;
+}
+
+.btn-primary:hover,
+.btn-secondary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #000000;
+}
+
+.btn-secondary {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled {
+  box-shadow: none;
+  filter: grayscale(0.5);
+}
+
+.input {
+  border-width: 3px;
+  border-radius: 10px;
+  font-weight: 800;
+  background: #FFFDF2;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.input:focus {
+  background: #FFFFFF;
+  border-color: #000000;
+  box-shadow: 3px 3px 0 #C7FF2E;
+  ring: 0;
+}
+
+.chip {
+  border-radius: 8px;
+  border-width: 2px;
+  box-shadow: 2px 2px 0 #000000;
+}
+
+/* Upload and crop areas */
+section.card [role="button"][aria-label="Upload image"] {
+  border-width: 3px;
+  border-radius: 14px;
+  background: #FFFBEA;
+  box-shadow: inset 0 0 0 2px #FFFFFF;
+}
+
+section.card [role="button"][aria-label="Upload image"]:hover {
+  background: #ECFFB8;
+  border-color: #000000;
+  box-shadow: 5px 5px 0 #000000;
+}
+
+.checker {
+  border: 3px solid #000000;
+  border-radius: 14px;
+  box-shadow: 5px 5px 0 #000000;
+  background-color: #FFFFFF;
+  background-image:
+    linear-gradient(45deg, #d9ff79 25%, transparent 25%),
+    linear-gradient(-45deg, #d9ff79 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d9ff79 75%),
+    linear-gradient(-45deg, transparent 75%, #d9ff79 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Section blocks */
+section#how-it-works,
+section#about {
+  border-top: 3px solid #000000;
+}
+
+section#how-it-works {
+  background: #FFFFFF;
+}
+
+section#how-it-works li {
+  border: 3px solid #000000;
+  border-radius: 16px;
+  background: #FFFBEA;
+  box-shadow: 5px 5px 0 #000000;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+section#how-it-works li:hover {
+  background: #ECFFB8;
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #000000;
+}
+
+section#how-it-works li > div {
+  width: 44px;
+  height: 44px;
+  border: 3px solid #000000;
+  border-radius: 11px;
+  background: #C7FF2E;
+  box-shadow: 3px 3px 0 #000000;
+}
+
+section#about {
+  background: #FFFBEA;
+}
+
+section#about > div > div.grid > div {
+  border: 3px solid #000000;
+  border-radius: 16px;
+  box-shadow: 6px 6px 0 #000000;
+}
+
+/* Footer */
+footer {
+  border-top: 3px solid #000000;
+  background: #FFFFFF;
+}
+
+footer > div:last-child {
+  border-top: 3px solid #000000;
+  background: #C7FF2E;
+  color: #000000;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  header.sticky > div {
+    height: 64px;
+  }
+
+  header.sticky nav {
+    gap: 2px;
+  }
+
+  header.sticky nav a {
+    padding: 6px 5px;
+    font-size: 10px;
+  }
+
+  header.sticky a[href="#top"] {
+    gap: 6px;
+  }
+
+  header.sticky a[href="#top"] > span:first-child {
+    width: 38px;
+    height: 38px;
+  }
+
+  header.sticky a[href="#top"] > span:last-child {
+    font-size: 16px;
+  }
+
+  main > div:first-child {
+    padding-top: 1.25rem;
+  }
+
+  nav[aria-label="Progress"] {
+    padding: 8px 4px 6px;
+    box-shadow: 4px 4px 0 #000000;
+  }
+
+  nav[aria-label="Progress"] li button {
+    min-width: 47px;
+  }
+
+  nav[aria-label="Progress"] li button > span:first-child {
+    width: 34px;
+    height: 34px;
+  }
+
+  nav[aria-label="Progress"] li button > span:last-child {
+    max-width: 52px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card {
+    box-shadow: 5px 5px 0 #000000;
+  }
+
+  button.card,
+  button.card.group {
+    box-shadow: 5px 5px 0 #000000;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    min-height: 44px;
+  }
+
+  section#how-it-works > div,
+  section#about > div {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
   }
 }

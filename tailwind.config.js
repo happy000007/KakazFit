@@ -4,11 +4,11 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#FFFFFF',
+        paper: '#FFFBEA',
         brand: {
-          DEFAULT: '#FACC15',
-          dark: '#EAB308',
-          soft: '#FEF9C3',
+          DEFAULT: '#C7FF2E',
+          dark: '#A8E600',
+          soft: '#ECFFB8',
         },
       },
       fontFamily: {

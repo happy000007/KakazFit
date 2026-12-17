@@ -218,8 +218,8 @@ export default function App() {
           <div className="mt-8">
             {step === 1 && (
               <StepExam
-                selectedExamId={examId}
-                isCustomizeSelected={isCustomizeMode}
+                selectedExamId={null}
+                isCustomizeSelected={false}
                 onSelect={selectExam}
                 onSelectCustomize={selectCustomize}
               />
