@@ -34,6 +34,12 @@ export default function Header() {
           >
             About
           </a>
+          <a
+            href="#tips"
+            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
+          >
+            Tips
+          </a>
         </nav>
       </div>
     </header>

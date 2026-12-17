@@ -1,3 +1,5 @@
+import MotivationTicker from './MotivationTicker';
+
 function Feature({ title, text }: { title: string; text: string }) {
   return (
     <div className="rounded-xl border-2 border-black bg-white p-4 shadow-sm">
@@ -30,6 +32,7 @@ export default function About() {
             </span>
           </p>
         </div>
+        <MotivationTicker />
         <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-600">
           KakazFit prepares application photographs, signatures and thumb impressions for UKPSC,
           UKSSSC, Uttarakhand D.El.Ed, SSC, and any custom form via Customize Image. It resizes to

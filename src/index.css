@@ -153,6 +153,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .unlock-cta,
   .unlock-cta::before,
   .unlock-cta-content,
@@ -330,6 +334,53 @@ nav[aria-label="Progress"] li > div {
 
 nav[aria-label="Progress"] li > div.bg-black {
   opacity: 1;
+}
+
+/* Motivational quote marquee */
+.motivation-quotes {
+  overflow: hidden;
+  margin-top: 3rem;
+  border-top: 3px solid #000000;
+  background: #000000;
+  padding: 14px 0;
+}
+
+.motivation-quotes-track {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  white-space: nowrap;
+  animation: motivationQuotesScroll 90s linear infinite;
+}
+
+.motivation-quotes-copy {
+  display: inline-block;
+  padding-right: 4rem;
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.025em;
+}
+
+.motivation-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding-right: 1.25rem;
+}
+
+.quote-sky { color: #38BDF8; }
+.quote-saffron { color: #FF9933; }
+.quote-white { color: #FFFFFF; }
+.quote-green { color: #6EE7A8; }
+.quote-gold { color: #FFD166; }
+
+.motivation-separator {
+  color: #FFFFFF;
+}
+
+@keyframes motivationQuotesScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 /* Cards and interactive panels */
@@ -569,12 +620,12 @@ footer {
   }
 
   header.sticky nav {
-    gap: 2px;
+    gap: 1px;
   }
 
   header.sticky nav a {
-    padding: 6px 5px;
-    font-size: 10px;
+    padding: 4px 2px;
+    font-size: 9px;
   }
 
   header.sticky a[href="#top"] {
@@ -633,12 +684,67 @@ footer {
     padding-top: 2.5rem;
     padding-bottom: 2.5rem;
   }
+
+}
+
+@media (max-width: 360px) {
+  header.sticky > div {
+    gap: 4px;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  header.sticky nav {
+    gap: 0;
+  }
+
+  header.sticky nav a {
+    border-width: 1px;
+    padding: 3px 1px;
+    font-size: 8px;
+  }
+
+  header.sticky a[href="#top"] {
+    gap: 4px;
+  }
+
+  header.sticky a[href="#top"] > span:first-child {
+    width: 34px;
+    height: 34px;
+  }
+
+  header.sticky a[href="#top"] > span:last-child {
+    font-size: 14px;
+  }
+
+  nav[aria-label="Progress"] li button {
+    min-width: 36px;
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  nav[aria-label="Progress"] li button > span:first-child {
+    width: 28px;
+    height: 28px;
+  }
+
+  nav[aria-label="Progress"] li button > span:last-child {
+    max-width: 40px;
+    font-size: 8px;
+  }
+
+  nav[aria-label="Progress"] li > div {
+    min-width: 4px;
+    margin-right: 2px;
+    margin-left: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-wordmark,
   .footer-credit-track,
-  .footer-credit-name {
+  .footer-credit-name,
+  .motivation-quotes-track {
     animation: none;
   }
 
@@ -651,6 +757,22 @@ footer {
   }
 
   .footer-credit-copy[aria-hidden="true"] {
+    display: none;
+  }
+
+  .motivation-quotes-track {
+    display: block;
+    width: auto;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .motivation-quotes-copy {
+    display: block;
+    padding: 0;
+  }
+
+  .motivation-quotes-copy[aria-hidden="true"] {
     display: none;
   }
 
