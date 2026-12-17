@@ -91,7 +91,7 @@ export default function StepExam({
           </div>
         </div>
         <div className="w-full">
-          <div className="flex w-full items-center justify-end px-5 pb-2.5">
+          <div className="flex w-full items-center justify-center px-5 pb-2.5">
             <span className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-neutral-600 transition-colors group-hover:bg-black group-hover:text-yellow-300">
               Click here →
             </span>
@@ -152,7 +152,7 @@ export default function StepExam({
                   </ul>
                 </div>
                 <div className="w-full">
-                  <div className="flex w-full items-center justify-end px-5 pb-2.5">
+                  <div className="flex w-full items-center justify-center px-5 pb-2.5">
                     <span className="rounded px-1.5 py-0.5 text-[11px] font-semibold text-neutral-600 transition-colors group-hover:bg-black group-hover:text-yellow-300">
                       Click here →
                     </span>

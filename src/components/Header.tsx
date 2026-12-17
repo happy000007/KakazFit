@@ -11,26 +11,26 @@ export default function Header() {
           <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-black bg-black text-yellow-400 shadow-sm">
             <IconCrop className="h-5 w-5" />
           </span>
-          <span className="text-outline-black text-xl font-extrabold tracking-tight text-white">
+          <span className="brand-wordmark text-outline-black text-xl font-extrabold tracking-tight text-white">
             KakazFit
           </span>
         </a>
         <nav aria-label="Main navigation" className="flex items-center gap-1 text-xs font-bold sm:text-sm">
           <a
             href="#top"
-            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
+            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
           >
             Home
           </a>
           <a
             href="#how-it-works"
-            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
+            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
           >
             How It Works
           </a>
           <a
             href="#about"
-            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all hover:bg-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
+            className="whitespace-nowrap rounded-md px-1.5 py-1.5 text-black transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-black active:scale-95 sm:px-2.5"
           >
             About
           </a>

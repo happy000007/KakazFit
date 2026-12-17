@@ -156,7 +156,10 @@
   .unlock-cta,
   .unlock-cta::before,
   .unlock-cta-content,
-  .exam-reminder-track {
+  .exam-reminder-track,
+  .brand-wordmark,
+  .footer-credit-track,
+  .footer-credit-name {
     animation: none;
   }
   .exam-reminder-track {
@@ -222,9 +225,28 @@ header.sticky nav a {
 
 header.sticky nav a:hover {
   border-color: #000000;
-  background: #FFFBEA;
+  background: #FF79C6;
   box-shadow: 3px 3px 0 #000000;
   transform: translate(-1px, -1px);
+}
+
+header.sticky nav a:focus,
+header.sticky nav a:focus-visible,
+header.sticky nav a:active {
+  border-color: #000000;
+  background: #FF79C6;
+  box-shadow: 3px 3px 0 #000000;
+  transform: translate(-1px, -1px);
+}
+
+.brand-wordmark {
+  animation: brandTextColor 9s steps(1, end) infinite;
+}
+
+@keyframes brandTextColor {
+  0%, 32.99% { color: #FFE45E; }
+  33%, 65.99% { color: #FF79C6; }
+  66%, 100% { color: #FFFFFF; }
 }
 
 /* Main workflow */
@@ -493,9 +515,54 @@ footer {
 
 footer > div:last-child {
   border-top: 3px solid #000000;
-  background: #C7FF2E;
-  color: #000000;
-  font-weight: 800;
+}
+
+.footer-credit-banner {
+  overflow: hidden;
+  border-top: 3px solid #000000;
+  background: #000000;
+  color: #FFFFFF;
+  padding: 14px 0;
+}
+
+.footer-credit-track {
+  display: flex;
+  width: max-content;
+  margin: 0;
+  white-space: nowrap;
+  animation: footerCreditsScroll 28s linear infinite;
+}
+
+.footer-credit-copy {
+  display: inline-block;
+  padding-right: 4rem;
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.025em;
+}
+
+.footer-credit-name {
+  animation: creditColorCycle 2.4s steps(1, end) infinite;
+}
+
+.credit-name-two {
+  animation-delay: 0.6s;
+}
+
+.credit-name-three {
+  animation-delay: 1.2s;
+}
+
+@keyframes creditColorCycle {
+  0%, 24.99% { color: #FFE45E; }
+  25%, 49.99% { color: #FF79C6; }
+  50%, 74.99% { color: #C7FF2E; }
+  75%, 100% { color: #FFFFFF; }
+}
+
+@keyframes footerCreditsScroll {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 @media (max-width: 640px) {
@@ -568,4 +635,28 @@ footer > div:last-child {
     padding-top: 2.5rem;
     padding-bottom: 2.5rem;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-wordmark,
+  .footer-credit-track,
+  .footer-credit-name {
+    animation: none;
+  }
+
+  .footer-credit-track {
+    display: block;
+    width: auto;
+    padding: 0 1rem;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .footer-credit-copy[aria-hidden="true"] {
+    display: none;
+  }
+
+  .credit-name-one { color: #FFE45E; }
+  .credit-name-two { color: #FF79C6; }
+  .credit-name-three { color: #C7FF2E; }
 }
